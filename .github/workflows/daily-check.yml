@@ -1,0 +1,41 @@
+name: ONOU daily meal check
+
+on:
+  schedule:
+    # 02:00 Africa/Algiers (UTC+1) = 01:00 UTC
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: onou-daily-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out private repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run one ONOU check and booking pass
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ONOU_REGISTRATION_NUMBER: ${{ secrets.ONOU_REGISTRATION_NUMBER }}
+          ONOU_PASSWORD: ${{ secrets.ONOU_PASSWORD }}
+          ONOU_API_BASE: https://gs-api.onou.dz/api
+          TIMEZONE: Africa/Algiers
+        run: python -m onou_bot.once

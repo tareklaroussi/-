@@ -1,8 +1,8 @@
+
 name: ONOU daily meal check
 
 on:
   schedule:
-    # 02:00 Africa/Algiers (UTC+1) = 01:00 UTC
     - cron: "0 1 * * *"
   workflow_dispatch:
 
@@ -17,6 +17,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+
     steps:
       - name: Check out private repository
         uses: actions/checkout@v4
@@ -29,6 +30,57 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements.txt
+
+      - name: Diagnose Webetu server connectivity
+        run: |
+          python - <<'PY'
+          import socket
+          import ssl
+          import httpx
+
+          host = "api-webetu.mesrs.dz"
+          port = 443
+
+          print("=== 1. DNS resolution ===")
+          try:
+              addresses = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+              ips = sorted({item[4][0] for item in addresses})
+              print("DNS OK:", ", ".join(ips))
+          except Exception as e:
+              print("DNS FAILED:", type(e).__name__, str(e))
+              ips = []
+
+          print("\n=== 2. TCP connection ===")
+          try:
+              with socket.create_connection((host, port), timeout=10) as sock:
+                  print("TCP OK: port 443 is reachable")
+
+                  print("\n=== 3. TLS handshake ===")
+                  try:
+                      with ssl.create_default_context().wrap_socket(
+                          sock, server_hostname=host
+                      ) as tls:
+                          print("TLS OK:", tls.version())
+                  except Exception as e:
+                      print("TLS FAILED:", type(e).__name__, str(e))
+          except Exception as e:
+              print("TCP FAILED:", type(e).__name__, str(e))
+
+          print("\n=== 4. HTTP request ===")
+          try:
+              response = httpx.get(
+                  f"https://{host}/api/infos/configuration",
+                  timeout=12,
+                  follow_redirects=True,
+              )
+              print("HTTP STATUS:", response.status_code)
+              print("CONTENT TYPE:", response.headers.get("content-type", "unknown"))
+              print("HTTP request reached the server.")
+          except Exception as e:
+              print("HTTP FAILED:", type(e).__name__, str(e))
+
+          print("\n=== Diagnostics finished ===")
+          PY
 
       - name: Run one ONOU check and booking pass
         env:

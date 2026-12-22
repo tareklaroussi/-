@@ -1,0 +1,94 @@
+{
+  "days_ahead": 3,
+  "weekly_plan": {
+    "0": {
+      "1": {
+        "enabled": false
+      },
+      "2": {
+        "enabled": true
+      },
+      "3": {
+        "enabled": true
+      }
+    },
+    "1": {
+      "1": {
+        "enabled": false
+      },
+      "2": {
+        "enabled": true
+      },
+      "3": {
+        "enabled": true
+      }
+    },
+    "2": {
+      "1": {
+        "enabled": false
+      },
+      "2": {
+        "enabled": true
+      },
+      "3": {
+        "enabled": true
+      }
+    },
+    "3": {
+      "1": {
+        "enabled": false
+      },
+      "2": {
+        "enabled": true
+      },
+      "3": {
+        "enabled": true
+      }
+    },
+    "4": {
+      "1": {
+        "enabled": false
+      },
+      "2": {
+        "enabled": true
+      },
+      "3": {
+        "enabled": true
+      }
+    },
+    "5": {
+      "1": {
+        "enabled": false
+      },
+      "2": {
+        "enabled": false
+      },
+      "3": {
+        "enabled": false
+      }
+    },
+    "6": {
+      "1": {
+        "enabled": false
+      },
+      "2": {
+        "enabled": false
+      },
+      "3": {
+        "enabled": false
+      }
+    }
+  },
+  "meal_names": {
+    "1": "فطور الصباح",
+    "2": "الغداء",
+    "3": "العشاء"
+  },
+  "wilaya": {
+    "name": "تمنراست",
+    "id": "11"
+  },
+  "restaurant": {
+    "name": "المطعم المركزي"
+  }
+}
